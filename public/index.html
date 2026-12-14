@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#4f46e5">
+  <title>משחק זיכרון</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <main class="app">
+
+    <!-- מסך 1: פתיחה והוראות -->
+    <section id="screen-welcome" class="screen" data-active>
+      <h1 class="title">🧠 משחק זיכרון</h1>
+      <div class="card-panel">
+        <h2>איך משחקים?</h2>
+        <ol class="rules">
+          <li>על הלוח 16 קלפים הפוכים: 8 זוגות של אימוג'ים.</li>
+          <li>בכל תור הופכים שני קלפים.</li>
+          <li>אם הם זוג, הם נשארים גלויים. אם לא, הם מתהפכים בחזרה.</li>
+          <li>המשחק נגמר כשמוצאים את כל הזוגות.</li>
+        </ol>
+        <h2>ניקוד</h2>
+        <p>מתחילים מ-1000 נקודות. כל מהלך (הפיכת שני קלפים) מוריד 10 נקודות, וכל שנייה מורידה 2 נקודות. הניקוד לא יורד מתחת ל-0.</p>
+        <p class="hint">לדוגמה: 12 מהלכים ב-45 שניות נותנים <span dir="ltr" class="nowrap">1000 − 120 − 90 = <strong>790</strong></span> נקודות.</p>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-start">בואו נתחיל</button>
+    </section>
+
+    <!-- מסך 2: כניסה עם כינוי -->
+    <section id="screen-login" class="screen" hidden>
+      <h1 class="title">מה הכינוי שלך?</h1>
+      <form class="card-panel" id="login-form" novalidate>
+        <label for="nickname">כינוי (יופיע בלוח המובילים)</label>
+        <input id="nickname" name="nickname" type="text" autocomplete="off" autocapitalize="off"
+               spellcheck="false" maxlength="15" required
+               aria-describedby="nickname-help nickname-error">
+        <p id="nickname-help" class="hint">2 עד 15 תווים: אותיות, ספרות, רווח, מקף או קו תחתון.</p>
+        <p id="nickname-error" class="error" role="alert"></p>
+        <p class="hint privacy">אנחנו לא אוספים שום מידע אישי. הכניסה אנונימית, ונשמרים רק הכינוי והתוצאות.</p>
+        <button type="submit" class="btn btn-primary" id="btn-login">כניסה למשחק</button>
+      </form>
+      <button type="button" class="btn btn-link" id="btn-back">חזרה להוראות</button>
+    </section>
+
+    <!-- מסך 3: המשחק -->
+    <section id="screen-game" class="screen" hidden>
+      <header class="hud">
+        <div class="stat"><span class="stat-label">זמן</span><span class="stat-value" id="hud-time">00:00</span></div>
+        <div class="stat"><span class="stat-label">מהלכים</span><span class="stat-value" id="hud-moves">0</span></div>
+        <div class="stat"><span class="stat-label">זוגות</span><span class="stat-value" id="hud-pairs">0/8</span></div>
+        <button type="button" class="btn btn-small" id="btn-restart">משחק חדש</button>
+      </header>
+      <div class="board" id="board" role="group" aria-label="לוח הקלפים"></div>
+      <p class="player-line">משחק/ת בתור: <strong id="player-name"></strong></p>
+    </section>
+
+    <!-- מסך 4: סיום ולוח מובילים -->
+    <section id="screen-end" class="screen" hidden>
+      <h1 class="title">🎉 כל הכבוד!</h1>
+      <div class="card-panel result">
+        <p class="score-label">הניקוד שלך</p>
+        <p class="score" id="end-score">0</p>
+        <p class="result-details"><span id="end-moves">0</span> מהלכים · זמן <span id="end-time">00:00</span></p>
+        <p class="status" id="save-status" role="status"></p>
+      </div>
+      <div class="card-panel">
+        <h2>🏆 10 המובילים</h2>
+        <p class="hint" id="leaderboard-status" role="status"></p>
+        <table class="leaderboard" id="leaderboard" hidden>
+          <thead>
+            <tr><th scope="col">#</th><th scope="col">כינוי</th><th scope="col">ניקוד</th><th scope="col">מהלכים</th><th scope="col">זמן</th></tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-play-again">שחק/י שוב</button>
+    </section>
+
+  </main>
+</body>
+</html>
