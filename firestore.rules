@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// כללי אבטחה למשחק הזיכרון.
+// הכללים האלה לא מתפרסמים אוטומטית: אחרי כל שינוי צריך להעתיק אותם ידנית
+// ללשונית Rules בקונסול של Firestore ולפרסם (ראו README.md).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // הכינוי: 2 עד 15 תווים, בלי רווח בהתחלה או בסוף. זהה ל-NICKNAME_PATTERN ב-public/js/game.js.
+    function isValidNickname(n) {
+      return n is string
+        && n.size() >= 2 && n.size() <= 15
+        && n.matches('^[א-תa-zA-Z0-9_-][א-תa-zA-Z0-9 _-]{0,13}[א-תa-zA-Z0-9_-]$');
+    }
+
+    // נוסחת הניקוד: max(0, 1000 - 10*moves - 2*seconds). זהה ל-calcScore ב-public/js/game.js.
+    function isValidScore(d) {
+      let expected = 1000 - 10 * d.moves - 2 * d.seconds;
+      return d.score is int
+        && d.score == (expected > 0 ? expected : 0);
+    }
+
+    function isValidResult(d) {
+      return d.keys().hasOnly(['uid', 'nickname', 'score', 'moves', 'seconds', 'createdAt'])
+        && d.keys().hasAll(['uid', 'nickname', 'score', 'moves', 'seconds', 'createdAt'])
+        && d.uid == request.auth.uid
+        && isValidNickname(d.nickname)
+        && d.moves is int && d.moves >= 8 && d.moves <= 500        // 8 זוגות = לפחות 8 מהלכים
+        && d.seconds is int && d.seconds >= 1 && d.seconds <= 3600
+        && isValidScore(d)
+        && d.createdAt == request.time;
+    }
+
+    match /scores/{scoreId} {
+      // כל אחד יכול לקרוא את לוח המובילים, עד 10 תוצאות בכל שאילתה.
+      allow get: if true;
+      allow list: if request.query.limit <= 10;
+
+      // רק משתמש מחובר, ורק תוצאה של עצמו ותקינה.
+      allow create: if request.auth != null && isValidResult(request.resource.data);
+
+      // אי אפשר לשנות או למחוק תוצאות.
+      allow update, delete: if false;
+    }
+
+    // כל שאר המסמכים חסומים (ברירת המחדל היא "אין גישה").
+  }
+}
